@@ -1,0 +1,38 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:  # 允许在 GitHub Actions 页面手动点击运行
+  push:
+    branches:
+      - main  # 当代码推送到 main 分支时自动触发（如果是 master 分支请自行修改）
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'  # 推荐使用稳定的 Python 版本
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install openpyxl pyinstaller
+
+    - name: Build EXE with PyInstaller
+      # --onefile: 打包成单个 exe 文件
+      # --clean: 清理打包过程中的临时缓存
+      # --console: 保留命令行黑窗口（因为你的代码里有 print 和 input() 交互）
+      run: |
+        pyinstaller --noconfirm --onefile --clean --console main2.py
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Excel-Processor-EXE
+        path: dist/main2.exe
